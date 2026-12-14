@@ -36,12 +36,12 @@ jobs:
         if: steps.firebase_check.outputs.configured == 'true'
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: Install Dependencies
         if: steps.firebase_check.outputs.configured == 'true'
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Build Project
         if: steps.firebase_check.outputs.configured == 'true'
