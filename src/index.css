@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+/* Force Light Mode strictly across all OS and browser theme settings */
+:root {
+  color-scheme: light !important;
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+html, body {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+  color-scheme: light !important;
+}

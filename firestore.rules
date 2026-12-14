@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Sessions collection: allow creation and updates for participant session status tracking
+    match /sessions/{sessionId} {
+      allow create, update: if true;
+      allow read, delete: if false;
+    }
+
+    // Demographics collection: allow single write per participant
+    match /demographics/{sessionId} {
+      allow create: if true;
+      allow read, update, delete: if false;
+    }
+
+    // Trial logs collection: allow per-trial log insertion
+    match /trial_logs/{trialId} {
+      allow create: if true;
+      allow read, update, delete: if false;
+    }
+
+    // Post-experiment design feedback survey collection: allow single write
+    match /design_feedback_survey/{sessionId} {
+      allow create: if true;
+      allow read, update, delete: if false;
+    }
+  }
+}

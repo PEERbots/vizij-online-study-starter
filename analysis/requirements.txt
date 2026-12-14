@@ -1,0 +1,6 @@
+# Required only when pulling live data from Cloud Firestore.
+# Local JSON exports (--input) work with pure Python 3.10+ stdlib (zero packages needed).
+google-cloud-firestore>=2.30.0
+# Optional: build_report.py uses scipy.stats.ttest_rel if installed,
+# otherwise falls back to an accurate built-in pure-Python Student-t implementation.
+scipy>=1.13

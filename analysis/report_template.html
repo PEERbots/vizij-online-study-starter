@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Analysis Report</title>
+<style>
+  :root{
+    color-scheme: light;
+    --page: #f9f9f7;
+    --surface: #fcfcfb;
+    --surface-2: #f2f1ec;
+    --ink: #0b0b0b;
+    --ink-2: #52514e;
+    --ink-muted: #898781;
+    --hairline: #e1e0d9;
+    --border: rgba(11,11,11,0.10);
+    --accent: #4a3aa7;
+    --accent-ink: #ffffff;
+    --accent-wash: #ece9f9;
+    --slot-blue: #2a78d6;
+    --slot-orange: #eb6834;
+    --slot-aqua: #1baf7a;
+    --slot-red: #e34948;
+    --diverge-neg: #e34948;
+    --diverge-mid: #f0efec;
+    --diverge-pos: #2a78d6;
+    --seq-0: #eef4fc;
+    --seq-1: #0d366b;
+    --tooltip-bg: #0b0b0b;
+    --tooltip-ink: #ffffff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      color-scheme: dark;
+      --page: #0d0d0d;
+      --surface: #1a1a19;
+      --surface-2: #232321;
+      --ink: #ffffff;
+      --ink-2: #c3c2b7;
+      --ink-muted: #898781;
+      --hairline: #2c2c2a;
+      --border: rgba(255,255,255,0.10);
+      --accent: #9085e9;
+      --accent-ink: #14121f;
+      --accent-wash: #211f33;
+      --slot-blue: #3987e5;
+      --slot-orange: #d95926;
+      --slot-aqua: #199e70;
+      --slot-red: #e66767;
+      --diverge-neg: #e66767;
+      --diverge-mid: #383835;
+      --diverge-pos: #3987e5;
+      --seq-0: #17253d;
+      --seq-1: #b7d3f6;
+      --tooltip-bg: #ffffff;
+      --tooltip-ink: #0b0b0b;
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --surface-2: #232321;
+    --ink: #ffffff;
+    --ink-2: #c3c2b7;
+    --ink-muted: #898781;
+    --hairline: #2c2c2a;
+    --border: rgba(255,255,255,0.10);
+    --accent: #9085e9;
+    --accent-ink: #14121f;
+    --accent-wash: #211f33;
+    --slot-blue: #3987e5;
+    --slot-orange: #d95926;
+    --slot-aqua: #199e70;
+    --slot-red: #e66767;
+    --diverge-neg: #e66767;
+    --diverge-mid: #383835;
+    --diverge-pos: #3987e5;
+    --seq-0: #17253d;
+    --seq-1: #b7d3f6;
+    --tooltip-bg: #ffffff;
+    --tooltip-ink: #0b0b0b;
+  }
+
+  *{ box-sizing: border-box; }
+  body{
+    background: var(--page);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding-inline: 16px;
+    padding-block: 32px;
+    margin: 0;
+  }
+  .wrap{ max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+
+  .eyebrow{
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  h1{
+    font-size: clamp(28px, 5vw, 40px);
+    line-height: 1.1;
+    margin: 6px 0 0;
+    text-wrap: balance;
+  }
+  .lede{
+    color: var(--ink-2);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 72ch;
+    margin-top: 10px;
+  }
+  .lede b{ color: var(--ink); font-weight: 600; }
+
+  .callout{
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  .callout b{ color: var(--ink); }
+
+  .variant-toggle-row{ display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .variant-toggle-row[hidden]{ display: none; }
+  .variant-toggle{
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 4px;
+    gap: 2px;
+  }
+  .variant-toggle button{
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    padding: 8px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .variant-toggle button.active{
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .variant-who{ font-size: 12.5px; color: var(--ink-muted); }
+
+  .stat-row{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1px;
+    background: var(--hairline);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .stat-tile{
+    background: var(--surface);
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat-value{
+    font-size: 24px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-label{
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    letter-spacing: 0.02em;
+  }
+
+  section{ display: flex; flex-direction: column; gap: 14px; }
+  section[hidden]{ display: none; }
+  h2{
+    font-size: 20px;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .section-note{
+    color: var(--ink-2);
+    font-size: 13.5px;
+    line-height: 1.55;
+    max-width: 72ch;
+    margin: -6px 0 0;
+  }
+
+  .chart-grid{
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .mini-chart{
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    background: var(--surface-2);
+    padding: 12px 14px 10px;
+    overflow-x: auto;
+  }
+  .mini-chart .mini-head{
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .mini-chart .mini-title{
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-2);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .mini-chart .mini-anchors{
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .bar-plot{
+    display: flex;
+    align-items: flex-end;
+    position: relative;
+    width: 100%;
+    height: 120px;
+    background-image: linear-gradient(to top, var(--hairline) 1px, transparent 1px);
+    background-size: 100% 20%;
+    background-position: bottom;
+  }
+  .bar-col{ display: flex; flex-direction: column-reverse; align-items: center; flex: 1 1 0; height: 100%; }
+  .bar-col .bar{ width: 55%; max-width: 44px; min-width: 10px; border-radius: 3px 3px 0 0; cursor: default; }
+  .bar-col.is-baseline .bar{ background: var(--ink-muted) !important; }
+  .bar-val{ font-size: 10.5px; font-variant-numeric: tabular-nums; color: var(--ink-2); margin-bottom: 2px; }
+  .sig-marker{ font-size: 11px; font-weight: 700; color: var(--ink); text-align: center; line-height: 1.2; }
+  .baseline-ref{ position: absolute; left: 0; right: 0; height: 1px; border-top: 1px dashed var(--ink-muted); pointer-events: none; }
+  .bar-labels{ display: flex; width: 100%; margin-top: 6px; }
+  .bar-labels span{
+    flex: 1 1 0;
+    font-size: 11px;
+    color: var(--ink-muted);
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-inline: 2px;
+  }
+  .bar-labels.rotated span{
+    font-size: 9.5px;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    text-align: right;
+    height: 56px;
+  }
+
+  .legend{ display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
+  .legend .bar-swatch{
+    width: 140px; height: 8px; border-radius: 4px;
+    background: linear-gradient(90deg, var(--diverge-neg), var(--diverge-mid), var(--diverge-pos));
+  }
+  .legend .bar-swatch.seq{ background: linear-gradient(90deg, var(--seq-0), var(--seq-1)); width: 100px; }
+
+  .chip-row{ display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+    border-radius: 999px;
+    padding: 6px 10px 6px 8px;
+    font-size: 12.5px;
+    line-height: 1;
+  }
+  .chip .scale-name{ color: var(--ink-muted); font-weight: 600; }
+  .chip .cond-name{ color: var(--ink); font-weight: 600; }
+  .chip .val{ font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .chip .arrow-up{ color: var(--diverge-pos); }
+  .chip .arrow-down{ color: var(--diverge-neg); }
+
+  .heat-scroll{ overflow-x: auto; border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface); }
+  table.heat{ border-collapse: collapse; font-size: 12.5px; min-width: 100%; }
+  table.heat th, table.heat td{ padding: 0; }
+  table.heat thead th{
+    padding: 8px 8px 6px;
+    font-weight: 600;
+    color: var(--ink-2);
+    text-align: center;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+  }
+  table.heat thead th:first-child, table.heat tbody th{
+    text-align: left;
+    padding-left: 12px;
+    padding-right: 12px;
+    white-space: nowrap;
+    background: var(--surface);
+    position: sticky;
+    left: 0;
+    font-weight: 500;
+    color: var(--ink);
+    border-right: 1px solid var(--hairline);
+  }
+  table.heat tbody th{ padding-top: 0; padding-bottom: 0; }
+  .heat-cell{
+    min-width: 60px;
+    height: 34px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    cursor: default;
+    border: 2px solid var(--surface);
+    padding-inline: 6px;
+  }
+
+  .tooltip{
+    position: fixed;
+    pointer-events: none;
+    background: var(--tooltip-bg);
+    color: var(--tooltip-ink);
+    font-size: 12px;
+    line-height: 1.45;
+    padding: 7px 10px;
+    border-radius: 6px;
+    max-width: 260px;
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 10px));
+    transition: opacity 0.08s ease;
+    z-index: 10;
+  }
+  .tooltip.show{ opacity: 1; }
+  .tooltip b{ font-weight: 700; }
+
+  .timing-list{ display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+  .timing-card{ border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface); padding: 14px 16px; }
+  .timing-head{
+    display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+    cursor: pointer; list-style: none;
+  }
+  .timing-head::-webkit-details-marker{ display: none; }
+  .timing-head::before{
+    content: '\25B8'; color: var(--ink-muted); font-size: 11px; margin-right: 2px;
+    transition: transform 0.1s ease;
+  }
+  .timing-card[open] .timing-head::before{ transform: rotate(90deg); }
+  .timing-head .nm{ font-weight: 700; font-size: 14.5px; }
+  .timing-head .idx{ font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .timing-stats{ font-size: 12px; color: var(--ink-2); flex-basis: 100%; }
+  .timing-stats b{ color: var(--ink); font-variant-numeric: tabular-nums; }
+  .timing-card table.timing{ display: block; overflow-x: auto; margin-top: 10px; }
+  table.timing{ border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  table.timing th, table.timing td{ padding: 4px 6px; text-align: left; border-bottom: 1px solid var(--hairline); }
+  table.timing th{ color: var(--ink-muted); font-weight: 600; font-size: 10.5px; text-transform: uppercase; }
+  table.timing td.num{ text-align: right; font-variant-numeric: tabular-nums; }
+  table.timing td.trialnum{ color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  table.timing tbody tr:last-child td{ border-bottom: none; }
+
+  .demo-scroll{ overflow-x: auto; border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface); }
+  table.demo-table{ border-collapse: collapse; width: 100%; min-width: 100%; font-size: 13px; }
+  table.demo-table th, table.demo-table td{
+    text-align: left;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--hairline);
+    white-space: nowrap;
+  }
+  table.demo-table tbody tr:last-child td{ border-bottom: none; }
+  table.demo-table th{
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+  table.demo-table td.num{ text-align: right; font-variant-numeric: tabular-nums; }
+  .muted{ color: var(--ink-muted); }
+
+  .notes-scroll{ overflow-x: auto; border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface); }
+  table.notes-table{ border-collapse: collapse; width: 100%; min-width: 100%; font-size: 13px; }
+  table.notes-table th, table.notes-table td{
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--hairline);
+    vertical-align: top;
+  }
+  table.notes-table tbody tr:last-child td{ border-bottom: none; }
+  table.notes-table th{
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+  table.notes-table td.cond{ font-weight: 700; white-space: nowrap; }
+  table.notes-table td.nm{ white-space: nowrap; }
+  table.notes-table td.txt{ color: var(--ink-2); line-height: 1.5; }
+  table.notes-table td.txt.empty{ color: var(--ink-muted); font-style: italic; }
+  .empty-note{ padding: 20px; text-align: center; color: var(--ink-muted); font-size: 13px; }
+
+  .cat-stack{ display: flex; flex-direction: column; gap: 40px; }
+
+  footer{
+    border-top: 1px solid var(--hairline);
+    padding-top: 16px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow" id="eyebrowText"></div>
+    <h1 id="studyTitle">Study Analysis Report</h1>
+    <p class="lede" id="ledeText"></p>
+  </header>
+
+  <div class="callout" id="topCallout" hidden></div>
+
+  <div class="variant-toggle-row" id="variantToggleRow" hidden>
+    <div class="variant-toggle" id="variantToggle"></div>
+    <span class="variant-who" id="variantWho"></span>
+  </div>
+
+  <div class="stat-row" id="statRow"></div>
+
+  <section id="timingSection">
+    <h2>Response times &amp; trial order</h2>
+    <p class="section-note" id="timingNote"></p>
+    <div class="timing-list" id="timingList"></div>
+  </section>
+
+  <section id="demoSection" hidden>
+    <h2>Demographics</h2>
+    <p class="section-note">
+      What each participant answered on the demographics form, by participant ID.
+    </p>
+    <div class="demo-scroll"><table class="demo-table" id="demoTable"></table></div>
+  </section>
+
+  <section id="incompleteSection" hidden>
+    <h2>Requested but not completed</h2>
+    <p class="section-note">
+      Sessions requested by ID that never finished, shown as-is rather than dropped silently.
+      They are excluded from the charts below.
+    </p>
+    <div class="demo-scroll"><table class="demo-table" id="incompleteTable"></table></div>
+  </section>
+
+  <section id="scalesSection" hidden>
+    <h2>Condition ratings vs. baseline</h2>
+    <p class="section-note" id="scalesNote"></p>
+    <div class="callout" id="powerCaveat" style="display:none;"></div>
+    <div class="legend">
+      <span>lower</span><div class="bar-swatch"></div><span>higher than baseline</span>
+    </div>
+    <div class="chart-grid" id="chartGrid"></div>
+    <div class="chip-row" id="highlightChips"></div>
+  </section>
+
+  <div class="cat-stack" id="categoricalSections"></div>
+
+  <section id="qualSection" hidden>
+    <h2>Qualitative responses</h2>
+    <p class="section-note">
+      Free-text responses logged per trial, grouped by condition so you can compare reactions side by side.
+    </p>
+    <div class="notes-scroll"><table class="notes-table" id="conditionList"></table></div>
+  </section>
+
+  <section id="commentsSection" hidden>
+    <h2>Post-study comments</h2>
+    <p class="section-note">
+      Optional feedback participants left at the end of the study.
+    </p>
+    <div class="notes-scroll"><table class="notes-table" id="commentsTable"></table></div>
+  </section>
+
+  <footer id="footerText"></footer>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script id="report-data" type="application/json">
+__DATA_JSON__
+</script>
+
+<script>
+const DATA = JSON.parse(document.getElementById('report-data').textContent);
+
+function esc(val){
+  if (val == null) return '';
+  return String(val)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const VARIANT_DEFS = DATA.variant_defs && DATA.variant_defs.length
+  ? DATA.variant_defs
+  : [{ id: 'default', label: 'All Participants' }];
+
+let currentVariant = VARIANT_DEFS.reduce((best, def) => {
+  const curN = (DATA.variants[def.id] || {}).n_participants || 0;
+  const bestN = (DATA.variants[best.id] || {}).n_participants || 0;
+  return curN > bestN ? def : best;
+}, VARIANT_DEFS[0]).id;
+
+function variantLabel(vid){
+  const found = VARIANT_DEFS.find(v => v.id === vid);
+  return found ? found.label : vid;
+}
+
+function condLabel(cid){
+  if (DATA.condition_labels && DATA.condition_labels[cid]) return DATA.condition_labels[cid];
+  return String(cid || '').split('_').map(w => w ? w[0].toUpperCase() + w.slice(1) : '').join(' ');
+}
+
+function condShort(cid, totalConds){
+  const label = condLabel(cid);
+  const limit = totalConds <= 6 ? 20 : 10;
+  return label.length > limit ? label.slice(0, limit - 1) + '…' : label;
+}
+
+function hexToRgb(hex){
+  const h = hex.replace('#','');
+  return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+}
+function rgbToHex(r,g,b){
+  const c = v => Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0');
+  return '#' + c(r) + c(g) + c(b);
+}
+function lerp(a,b,t){ return a + (b-a)*t; }
+function lerpColor(hex1, hex2, t){
+  const [r1,g1,b1] = hexToRgb(hex1), [r2,g2,b2] = hexToRgb(hex2);
+  return rgbToHex(lerp(r1,r2,t), lerp(g1,g2,t), lerp(b1,b2,t));
+}
+function cssVar(name){
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+function divergeColor(value, maxAbs){
+  const t = maxAbs > 0 ? Math.max(-1, Math.min(1, value / maxAbs)) : 0;
+  const neg = cssVar('--diverge-neg'), mid = cssVar('--diverge-mid'), pos = cssVar('--diverge-pos');
+  if (t >= 0) return lerpColor(mid, pos, t);
+  return lerpColor(mid, neg, -t);
+}
+function seqColor(value, maxVal){
+  const t = maxVal > 0 ? Math.max(0, Math.min(1, value / maxVal)) : 0;
+  return lerpColor(cssVar('--seq-0'), cssVar('--seq-1'), t);
+}
+function textOnFill(t){ return t > 0.55 ? '#ffffff' : cssVar('--ink'); }
+
+const tooltip = document.getElementById('tooltip');
+function showTooltip(el, html){
+  tooltip.innerHTML = html;
+  const r = el.getBoundingClientRect();
+  tooltip.style.left = (r.left + r.width/2) + 'px';
+  tooltip.style.top = r.top + 'px';
+  tooltip.classList.add('show');
+}
+function hideTooltip(){ tooltip.classList.remove('show'); }
+
+function fmtStartedAt(iso){
+  if (!iso) return '&mdash;';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return esc(iso);
+  return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC', hour12: false }) + ' UTC';
+}
+
+function msToClock(ms){
+  if (ms == null) return '&mdash;';
+  const totalSec = Math.round(ms / 1000);
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+
+function buildHeader(){
+  const title = (DATA.study && DATA.study.studyTitle) || 'Study Analysis Report';
+  document.title = title;
+  document.getElementById('studyTitle').textContent = title;
+
+  const n = DATA.n_participants;
+  document.getElementById('eyebrowText').textContent =
+    `Study analysis · N = ${n} · ${DATA.eyebrow_scope}`;
+
+  const parts = [];
+  if (DATA.scales.length) parts.push(`<b>${DATA.scales.length}</b> rating scale${DATA.scales.length === 1 ? '' : 's'}`);
+  if (DATA.categorical_questions.length) parts.push(`<b>${DATA.categorical_questions.length}</b> categorical question${DATA.categorical_questions.length === 1 ? '' : 's'}`);
+  if (DATA.qualitative_fields.length) parts.push(`<b>${DATA.qualitative_fields.length}</b> qualitative prompt${DATA.qualitative_fields.length === 1 ? '' : 's'}`);
+  const summaryPhrase = parts.length ? ` across ${parts.join(', ')}` : '';
+  const variantNote = VARIANT_DEFS.length > 1
+    ? ` Use the toggle below to switch between the <b>${VARIANT_DEFS.length}</b> study variants.`
+    : '';
+
+  document.getElementById('ledeText').innerHTML =
+    `${n} completed session${n === 1 ? '' : 's'} ${DATA.lede_scope} evaluated <b>${DATA.n_conditions}</b> condition${DATA.n_conditions === 1 ? '' : 's'}${summaryPhrase}.${variantNote}`;
+
+  const callout = document.getElementById('topCallout');
+  if (n < 10){
+    callout.hidden = false;
+    const breakdown = VARIANT_DEFS.length > 1
+      ? VARIANT_DEFS.map(vd => `n=${(DATA.variants[vd.id] || {}).n_participants || 0} for ${esc(vd.label)}`).join(', ')
+      : `N=${n}`;
+    callout.innerHTML =
+      `<b>Small-sample notice:</b> ${breakdown} &mdash; treat statistical tests and condition differences as directional signals rather than definitive conclusions.`;
+  } else {
+    callout.hidden = true;
+  }
+
+  document.getElementById('footerText').innerHTML =
+    `Source: <span id="srcFile">${esc(DATA.source_label)}</span> &middot; sessions, demographics, and trial_logs collections, ${DATA.footer_scope}, duplicate trial rows deduplicated by latest timestamp. Participants are identified by <code>participant_number</code> only. Generated ${esc(DATA.generated_at_label)}.`;
+}
+
+function buildIncompleteRequested(){
+  const section = document.getElementById('incompleteSection');
+  const list = DATA.incomplete_requested || [];
+  if (!list.length){
+    section.hidden = true;
+    return;
+  }
+  section.hidden = false;
+  const table = document.getElementById('incompleteTable');
+  const thead = `<thead><tr>
+    <th>Session ID</th><th>Variant</th><th>Started</th><th style="text-align:right;">Consent (s)</th>
+    <th style="text-align:right;">Instructions (s)</th><th style="text-align:right;">Trials reached</th><th>Dropped at</th>
+  </tr></thead>`;
+  const tbody = '<tbody>' + list.map(r => {
+    const consentS = r.consent_duration_ms != null ? (r.consent_duration_ms / 1000).toFixed(1) : '<span class="muted">&mdash;</span>';
+    const instrS = r.instructions_duration_ms != null ? (r.instructions_duration_ms / 1000).toFixed(1) : '<span class="muted">&mdash;</span>';
+    const totalTrials = r.expected_trials != null ? ` / ${r.expected_trials}` : '';
+    return `<tr>
+      <td><b>${esc(r.session_id)}</b></td>
+      <td>${esc(r.variant)}</td>
+      <td>${fmtStartedAt(r.started_at)}</td>
+      <td class="num">${consentS}</td>
+      <td class="num">${instrS}</td>
+      <td class="num">${r.trials_reached}${totalTrials}</td>
+      <td>${esc(r.dropped_at)}</td>
+    </tr>`;
+  }).join('') + '</tbody>';
+  table.innerHTML = thead + tbody;
+}
+
+function buildToggle(){
+  const row = document.getElementById('variantToggleRow');
+  if (VARIANT_DEFS.length <= 1){
+    row.hidden = true;
+    return;
+  }
+  row.hidden = false;
+  const el = document.getElementById('variantToggle');
+  el.innerHTML = VARIANT_DEFS.map(vd => {
+    const n = (DATA.variants[vd.id] || {}).n_participants || 0;
+    return `<button data-key="${esc(vd.id)}" class="${vd.id === currentVariant ? 'active' : ''}">${esc(vd.label)} (n=${n})</button>`;
+  }).join('');
+  el.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentVariant = btn.dataset.key;
+      render();
+    });
+  });
+}
+
+function buildStatRow(v){
+  const totalTrials = v.condition_table.reduce((s, r) => s + r.n, 0);
+  const stats = [
+    { value: v.n_participants, label: VARIANT_DEFS.length > 1 ? `${variantLabel(currentVariant)} participants` : 'Participants' },
+    { value: totalTrials, label: 'Trials analyzed' },
+    { value: v.condition_table.length || DATA.n_conditions, label: 'Conditions' },
+  ];
+  if (DATA.scales.length) stats.push({ value: DATA.scales.length, label: 'Rating scales' });
+  if (DATA.categorical_questions.length) stats.push({ value: DATA.categorical_questions.length, label: 'Categorical items' });
+
+  document.getElementById('statRow').innerHTML = stats.map(s => `
+    <div class="stat-tile">
+      <div class="stat-value">${s.value}</div>
+      <div class="stat-label">${esc(s.label)}</div>
+    </div>`).join('');
+}
+
+function buildTimingList(v){
+  const note = document.getElementById('timingNote');
+  const nCond = v.condition_table.length || DATA.n_conditions;
+  note.innerHTML = `Trial sequence and response time for each participant across <b>${nCond}</b> condition${nCond === 1 ? '' : 's'}. Click a participant card to expand trial-by-trial timings.`;
+
+  const list = document.getElementById('timingList');
+  const pnums = v.participants || [];
+  if (!pnums.length){
+    list.innerHTML = `<div class="empty-note">No participants in this selection.</div>`;
+    return;
+  }
+  list.innerHTML = pnums.map(pnum => {
+    const timing = v.trial_timing[pnum];
+    if (!timing) return '';
+    const times = timing.trials.map(t => t.response_time_ms).filter(val => val != null);
+    const avg = times.length ? times.reduce((a, b) => a + b, 0) / times.length : null;
+    const seqBadge = timing.latin_square_sequence_index != null
+      ? `<span class="idx">sequence #${timing.latin_square_sequence_index}</span>`
+      : '';
+    const rows = timing.trials.map(t => `<tr>
+      <td class="trialnum">${t.trial_number}</td>
+      <td>${esc(condLabel(t.condition))}</td>
+      <td class="num">${t.response_time_ms != null ? Math.round(t.response_time_ms).toLocaleString() : '&mdash;'}</td>
+      <td class="num">${msToClock(t.response_time_ms)}</td>
+    </tr>`).join('');
+    return `<details class="timing-card">
+      <summary class="timing-head">
+        <span class="nm">${esc(pnum)}</span>
+        ${seqBadge}
+        <span class="timing-stats">avg response time <b>${avg != null ? msToClock(avg) : '&mdash;'}</b> (${avg != null ? Math.round(avg).toLocaleString() : '&mdash;'} ms) over ${times.length} trial${times.length === 1 ? '' : 's'}</span>
+      </summary>
+      <table class="timing">
+        <thead><tr><th>#</th><th>Condition</th><th style="text-align:right;">ms</th><th style="text-align:right;">mm:ss</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </details>`;
+  }).join('');
+}
+
+function buildDemographicsTable(v){
+  const section = document.getElementById('demoSection');
+  const table = document.getElementById('demoTable');
+  const fields = DATA.demographic_fields || [];
+  if (!DATA.has_demographics || !fields.length || !v.demographics.length){
+    section.hidden = true;
+    table.innerHTML = '';
+    return;
+  }
+  section.hidden = false;
+  const thead = '<thead><tr><th>Participant</th>' +
+    fields.map(f => `<th title="${esc(f.title)}">${esc(f.label)}</th>`).join('') +
+    '</tr></thead>';
+  const tbody = '<tbody>' + v.demographics.map(p => {
+    const cells = fields.map(f => {
+      const val = p.fields ? p.fields[f.id] : null;
+      return `<td>${val != null && val !== '' ? esc(val) : '<span class="muted">&mdash;</span>'}</td>`;
+    }).join('');
+    return `<tr><td><b>${esc(p.participant_number)}</b></td>${cells}</tr>`;
+  }).join('') + '</tbody>';
+  table.innerHTML = thead + tbody;
+}
+
+function buildBarChart(scale, condTable, baselineCond){
+  const chartHeight = 120;
+  const scaleMin = scale.min != null ? Number(scale.min) : 0;
+  const scaleMax = scale.max != null ? Number(scale.max) : 5;
+  const span = Math.max(1, scaleMax - scaleMin);
+  const maxAbs = Math.max(1, span / 2);
+
+  const baselineRow = baselineCond ? condTable.find(r => r.condition === baselineCond) : null;
+  const baselineMean = baselineRow && baselineRow[scale.id] != null ? baselineRow[scale.id] : null;
+  const minW = Math.max(240, condTable.length * 42);
+  const rotated = condTable.length > 6;
+
+  const bars = condTable.map(row => {
+    const mean = row[scale.id];
+    const diff = row[scale.id + '_diff'];
+    const cond = condLabel(row.condition);
+    const isBaseline = baselineCond && row.condition === baselineCond;
+    const norm = mean != null ? Math.max(0.02, Math.min(1, (mean - Math.min(0, scaleMin)) / Math.max(1, scaleMax - Math.min(0, scaleMin)))) : 0;
+    const h = mean != null ? Math.max(2, norm * chartHeight) : 0;
+    const color = isBaseline ? cssVar('--ink-muted') : divergeColor(diff || 0, maxAbs);
+    const sign = diff != null && diff > 0 ? '+' : '';
+    const diffLabel = isBaseline
+      ? 'baseline (reference)'
+      : (diff != null ? `${sign}${diff.toFixed(2)}` : 'n/a');
+    const sig = row[scale.id + '_sig'] || '';
+    const pAdj = row[scale.id + '_p_adj'];
+    const tStat = row[scale.id + '_t'];
+    const statLabel = isBaseline
+      ? ''
+      : (pAdj != null ? `t=${tStat.toFixed(2)}, p(Bonf)=${pAdj.toFixed(3)}` : 'n too small to test');
+    const sigMarker = (!isBaseline && sig) ? `<span class="sig-marker">${esc(sig)}</span>` : '';
+    const valLabel = (!rotated && mean != null) ? `<span class="bar-val">${mean.toFixed(2)}</span>` : '';
+
+    return `<div class="bar-col${isBaseline ? ' is-baseline' : ''}" data-cond="${esc(cond)}" data-scale="${esc(scale.label)}" data-mean="${mean != null ? mean.toFixed(2) : 'n/a'}" data-diff="${esc(diffLabel)}" data-n="${row.n}" data-stat="${esc(statLabel)}">
+      <div class="bar" style="height:${h}px; background:${color};"></div>
+      ${valLabel}
+      ${sigMarker}
+    </div>`;
+  }).join('');
+
+  const refNorm = baselineMean != null
+    ? Math.max(0, Math.min(1, (baselineMean - Math.min(0, scaleMin)) / Math.max(1, scaleMax - Math.min(0, scaleMin))))
+    : null;
+  const refLine = refNorm != null
+    ? `<div class="baseline-ref" style="bottom:${refNorm * chartHeight}px;"></div>`
+    : '';
+
+  const labels = condTable.map(row =>
+    `<span title="${esc(condLabel(row.condition))}">${esc(condShort(row.condition, condTable.length))}</span>`
+  ).join('');
+
+  const anchorStr = (scale.leftAnchor || scale.rightAnchor)
+    ? `${scale.min} ${scale.leftAnchor} &harr; ${scale.max} ${scale.rightAnchor}`
+    : `Scale ${scale.min}&ndash;${scale.max}`;
+
+  return `<div class="mini-chart">
+    <div class="mini-head">
+      <div class="mini-title">${esc(scale.label)}</div>
+      <div class="mini-anchors">${anchorStr}</div>
+    </div>
+    <div class="bar-plot" style="min-width:${minW}px;">${bars}${refLine}</div>
+    <div class="bar-labels${rotated ? ' rotated' : ''}" style="min-width:${minW}px;">${labels}</div>
+  </div>`;
+}
+
+function wireBarTooltips(container){
+  container.querySelectorAll('.bar-col').forEach(col => {
+    col.addEventListener('mouseenter', () => {
+      const d = col.dataset;
+      const detail = d.diff.startsWith('baseline') ? d.diff : `${d.diff} vs. baseline`;
+      const statLine = d.stat ? `<br>${esc(d.stat)}` : '';
+      showTooltip(col, `<b>${esc(d.cond)}</b> &middot; ${esc(d.scale)}<br>mean ${esc(d.mean)} (n=${esc(d.n)}) &middot; ${esc(detail)}${statLine}`);
+    });
+    col.addEventListener('mouseleave', hideTooltip);
+  });
+}
+
+function buildCharts(v){
+  const section = document.getElementById('scalesSection');
+  const chartsEl = document.getElementById('chartGrid');
+  const chipsEl = document.getElementById('highlightChips');
+  if (!DATA.scales.length){
+    section.hidden = true;
+    return;
+  }
+  section.hidden = false;
+
+  const baseLabel = v.baseline_condition ? condLabel(v.baseline_condition) : 'baseline';
+  document.getElementById('scalesNote').innerHTML =
+    `Each bar shows a condition's mean rating, with <b>${esc(baseLabel)}</b> (gray, dashed reference line) as the baseline. Bars in <span style="color:var(--diverge-pos); font-weight:600;">blue</span> scored higher than baseline; <span style="color:var(--diverge-neg); font-weight:600;">red</span> scored lower. Paired <i>t</i>-tests vs. baseline are Bonferroni-corrected for <b>${v.n_comparisons}</b> comparison${v.n_comparisons === 1 ? '' : 's'} per scale (<b>*</b> p&lt;0.05, <b>**</b> p&lt;0.005). Hover any bar for exact values.`;
+
+  const caveat = document.getElementById('powerCaveat');
+  if (v.n_participants <= 1){
+    caveat.style.display = '';
+    caveat.innerHTML = `<b>Not testable:</b> paired <i>t</i>-tests require at least 2 participants. With n=${v.n_participants}, no p-values can be computed.`;
+  } else if (v.n_participants === 2){
+    caveat.style.display = '';
+    caveat.innerHTML = `<b>Underpowered:</b> with n=2, each paired <i>t</i>-test has only 1 degree of freedom; treat bars as directional signals only.`;
+  } else {
+    caveat.style.display = 'none';
+  }
+
+  if (!v.condition_table.length){
+    chartsEl.innerHTML = `<div class="empty-note">No rating data for this selection.</div>`;
+    chipsEl.innerHTML = '';
+    return;
+  }
+
+  chartsEl.innerHTML = DATA.scales.map(s => buildBarChart(s, v.condition_table, v.baseline_condition)).join('');
+  wireBarTooltips(chartsEl);
+
+  chipsEl.innerHTML = DATA.scales.map(s => {
+    const h = v.highlights[s.id];
+    if (!h) return '';
+    return `<span class="chip">
+      <span class="scale-name">${esc(s.label)}</span>
+      <span class="arrow-up">&#9650;</span><span class="cond-name">${esc(condLabel(h.top_condition))}</span><span class="val">${h.top_value.toFixed(1)}</span>
+      &middot;
+      <span class="arrow-down">&#9660;</span><span class="cond-name">${esc(condLabel(h.bottom_condition))}</span><span class="val">${h.bottom_value.toFixed(1)}</span>
+    </span>`;
+  }).join('');
+}
+
+function buildCategoricalSections(v){
+  const container = document.getElementById('categoricalSections');
+  const questions = DATA.categorical_questions || [];
+  if (!questions.length){
+    container.innerHTML = '';
+    return;
+  }
+
+  container.innerHTML = questions.map(q => {
+    const rows = (v.categorical_tables && v.categorical_tables[q.id]) || [];
+    const opts = q.options || [];
+    if (!rows.length || !opts.length) return '';
+
+    const maxVal = Math.max(0.001, ...rows.flatMap(r => opts.map(o => r[o.value] || 0)));
+    const thead = '<thead><tr><th>Condition</th>' +
+      opts.map(o => {
+        const shortLbl = o.label.length > 16 ? o.label.slice(0, 15) + '…' : o.label;
+        return `<th title="${esc(o.label)}">${esc(shortLbl)}</th>`;
+      }).join('') + '</tr></thead>';
+
+    const tbody = '<tbody>' + rows.map(r => {
+      const cells = opts.map(o => {
+        const val = r[o.value] || 0;
+        const color = seqColor(val, maxVal);
+        const t = maxVal > 0 ? Math.min(1, val / maxVal) : 0;
+        const ink = textOnFill(t);
+        const pct = Math.round(val * 100);
+        return `<td class="heat-cell" style="background:${color}; color:${ink};"
+          data-cond="${esc(condLabel(r.condition))}" data-opt="${esc(o.label)}" data-pct="${pct}" data-n="${r.n}">
+          <span>${pct}%</span></td>`;
+      }).join('');
+      return `<tr><th>${esc(condLabel(r.condition))}</th>${cells}</tr>`;
+    }).join('') + '</tbody>';
+
+    const modeHint = q.type === 'checkbox_group'
+      ? 'Multi-select share per condition (rows need not sum to 100%); darker cells were chosen more often.'
+      : 'Single-choice share per condition; darker cells were chosen more often.';
+    const desc = q.description ? `${esc(q.description)} ` : '';
+
+    return `<section>
+      <h2>${esc(q.title)}</h2>
+      <p class="section-note">${desc}${modeHint}</p>
+      <div class="legend"><span>0%</span><div class="bar-swatch seq"></div><span>higher share</span></div>
+      <div class="heat-scroll"><table class="heat">${thead}${tbody}</table></div>
+    </section>`;
+  }).join('');
+
+  container.querySelectorAll('.heat-cell').forEach(cell => {
+    cell.addEventListener('mouseenter', () => {
+      showTooltip(cell, `<b>${esc(cell.dataset.cond)}</b> &middot; ${esc(cell.dataset.opt)}<br>selected by ${esc(cell.dataset.pct)}% (n=${esc(cell.dataset.n)})`);
+    });
+    cell.addEventListener('mouseleave', hideTooltip);
+  });
+}
+
+function buildConditionList(v){
+  const section = document.getElementById('qualSection');
+  const table = document.getElementById('conditionList');
+  const qfields = DATA.qualitative_fields || [];
+  const conds = Object.keys(v.condition_notes || {});
+  if (!qfields.length || !conds.length){
+    section.hidden = true;
+    table.innerHTML = '';
+    return;
+  }
+  section.hidden = false;
+
+  const thead = '<thead><tr><th>Condition</th><th>Participant</th>' +
+    qfields.map(f => `<th title="${esc(f.title)}">${esc(f.label)}</th>`).join('') +
+    '</tr></thead>';
+
+  const tbody = conds.map(cond => {
+    const notes = v.condition_notes[cond] || [];
+    return notes.map(n => {
+      const cells = qfields.map(f => {
+        const val = n.fields ? n.fields[f.id] : null;
+        return val
+          ? `<td class="txt">${esc(val)}</td>`
+          : `<td class="txt empty">&mdash;</td>`;
+      }).join('');
+      return `<tr>
+        <td class="cond">${esc(condLabel(cond))}</td>
+        <td class="nm">${esc(n.participant_number)}</td>
+        ${cells}
+      </tr>`;
+    }).join('');
+  }).join('');
+
+  table.innerHTML = thead + `<tbody>${tbody}</tbody>`;
+}
+
+function buildCommentsTable(v){
+  const section = document.getElementById('commentsSection');
+  const table = document.getElementById('commentsTable');
+  const list = v.study_comments || [];
+  if (!list.length){
+    section.hidden = true;
+    table.innerHTML = '';
+    return;
+  }
+  section.hidden = false;
+  table.innerHTML = '<thead><tr><th>Participant</th><th>Comment</th></tr></thead><tbody>' +
+    list.map(c => `<tr><td class="nm"><b>${esc(c.participant_number)}</b></td><td class="txt">${esc(c.comment)}</td></tr>`).join('') +
+    '</tbody>';
+}
+
+function render(){
+  const v = DATA.variants[currentVariant];
+  if (!v) return;
+  buildToggle();
+  const whoEl = document.getElementById('variantWho');
+  if (whoEl){
+    whoEl.textContent = v.participants.length ? v.participants.join(', ') : '';
+  }
+  buildStatRow(v);
+  buildTimingList(v);
+  buildDemographicsTable(v);
+  buildCharts(v);
+  buildCategoricalSections(v);
+  buildConditionList(v);
+  buildCommentsTable(v);
+}
+
+buildHeader();
+buildIncompleteRequested();
+render();
+</script>
+</body>
+</html>
